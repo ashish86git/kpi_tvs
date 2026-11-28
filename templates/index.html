@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVS SCS | SLA &amp; KPI Daily Performance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --tvs-navy: #002b5c;
+            --tvs-navy-dark: #001c3d;
+            --tvs-navy-light: #0a3d77;
+            --tvs-red: #e31837;
+            --tvs-red-hover: #c2122d;
+            --tvs-teal: #0d9488;
+
+            --bg-app: #eef2f7;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #cbd5e1;
+            --border-soft: #e2e8f0;
+
+            --plan-bg: #fde68a;
+            --plan-text: #78350f;
+            --actual-bg: #bbf7d0;
+            --actual-text: #14532d;
+
+            --shadow-sm: 0 2px 8px rgba(0, 43, 92, 0.06);
+            --shadow-md: 0 8px 24px rgba(0, 43, 92, 0.10);
+            --shadow-lg: 0 20px 45px rgba(0, 28, 61, 0.22);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #e6ecf5 0%, var(--bg-app) 100%);
+            color: var(--text-primary);
+            padding: 14px 18px 24px;
+            min-height: 100vh;
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(227, 24, 55, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(227, 24, 55, 0); }
+        }
+
+        @keyframes floatFab {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Top Brand & Control Header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--tvs-navy-dark) 0%, var(--tvs-navy) 65%, var(--tvs-navy-light) 100%);
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border-bottom: 3px solid var(--tvs-red);
+            margin-bottom: 11px;
+            flex-wrap: wrap;
+            gap: 10px;
+            animation: slideUpFade 0.35s ease-out;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tvs-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            color: var(--tvs-navy);
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            animation: pulseGlow 3s infinite;
+        }
+
+        .tvs-badge .scs-tag {
+            background: var(--tvs-red);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.7px;
+        }
+
+        .top-bar h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .top-subtitle {
+            font-size: 11px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .controls select,
+        .controls input[type="month"],
+        .controls input[type="text"] {
+            padding: 6.5px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .controls select:focus,
+        .controls input[type="month"]:focus,
+        .controls input[type="text"]:focus {
+            border-color: var(--tvs-red);
+            box-shadow: 0 0 0 3px rgba(227, 24, 55, 0.22);
+            background: #ffffff;
+        }
+
+        #searchInput { width: 155px; }
+
+        .btn {
+            padding: 6.5px 11px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+        }
+
+        .btn-primary { background: var(--tvs-red); color: #ffffff; }
+        .btn-primary:hover { background: var(--tvs-red-hover); }
+        .btn-accent { background: #ffffff; color: var(--tvs-navy); font-weight: 700; }
+        .btn-accent:hover { background: #f1f5f9; }
+        .btn-upload { background: #2563eb; color: #ffffff; }
+        .btn-upload:hover { background: #1d4ed8; }
+        .btn-success { background: var(--tvs-teal); color: #ffffff; }
+        .btn-success:hover { background: #0f766e; }
+
+        #saveStatus {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #dcfce7;
+            background: rgba(22, 163, 74, 0.28);
+            border: 1px solid rgba(134, 239, 172, 0.45);
+            padding: 4px 10px;
+            border-radius: 999px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        /* Executive Context Strip */
+        .meta-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 9px;
+            background: var(--bg-card);
+            padding: 9px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-soft);
+            border-left: 4px solid var(--tvs-red);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 11px;
+            font-size: 12px;
+            animation: slideUpFade 0.4s ease-out;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+        }
+
+        .meta-label {
+            font-weight: 700;
+            color: var(--tvs-navy);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .meta-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Animated KPI Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+            animation: slideUpFade 0.45s ease-out;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            border: 1px solid var(--border-soft);
+            border-top: 3px solid var(--tvs-navy);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:nth-child(2) { border-top-color: var(--tvs-red); }
+        .kpi-card:nth-child(3) { border-top-color: #16a34a; }
+        .kpi-card:nth-child(4) { border-top-color: #2563eb; }
+        .kpi-card:nth-child(5) { border-top-color: #0d9488; }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .kpi-card-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+        }
+
+        .kpi-card-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--tvs-navy);
+            margin-top: 4px;
+        }
+
+        .kpi-card-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* View Switcher Tabs */
+        .view-tabs {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-group {
+            display: inline-flex;
+            background: #dce4ef;
+            padding: 3px;
+            border-radius: var(--radius-sm);
+            gap: 3px;
+        }
+
+        .tab-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: var(--tvs-navy);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--tvs-navy);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 43, 92, 0.25);
+        }
+
+        /* Analytics Charts Section */
+        #chartsSection {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 14px;
+            animation: slideUpFade 0.35s ease-out;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 14px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            border: 1px solid var(--border-soft);
+            border-top: 3px solid var(--tvs-navy);
+            box-shadow: var(--shadow-md);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--tvs-navy);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chart-pill {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--tvs-red);
+            background: #ffe4e6;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 295px;
+            width: 100%;
+        }
+
+        /* Floating Chatbot Icon & Drawer */
+        .chat-fab {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background: linear-gradient(135deg, var(--tvs-red) 0%, var(--tvs-navy) 100%);
+            color: #ffffff;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 12px 28px rgba(0, 28, 61, 0.35);
+            z-index: 95;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatFab 2.8s ease-in-out infinite;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .chat-fab:hover {
+            transform: scale(1.07);
+            box-shadow: 0 16px 34px rgba(227, 24, 55, 0.38);
+        }
+
+        .chat-drawer {
+            display: none;
+            position: fixed;
+            right: 22px;
+            bottom: 90px;
+            width: 410px;
+            max-width: calc(100vw - 28px);
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--tvs-red);
+            box-shadow: var(--shadow-lg);
+            z-index: 96;
+            overflow: hidden;
+            animation: slideUpFade 0.22s ease-out;
+        }
+
+        .chat-drawer-header {
+            background: linear-gradient(135deg, var(--tvs-navy-dark) 0%, var(--tvs-navy) 100%);
+            color: #ffffff;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-drawer-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-mini-btn {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .chat-mini-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .chat-messages {
+            padding: 12px;
+            height: 250px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .msg-bot {
+            align-self: flex-start;
+            background: #ffffff;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--tvs-red);
+            padding: 9px 11px;
+            border-radius: 10px 10px 10px 2px;
+            max-width: 92%;
+            font-size: 12px;
+            line-height: 1.45;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .msg-user {
+            align-self: flex-end;
+            background: var(--tvs-navy);
+            color: #ffffff;
+            padding: 8px 11px;
+            border-radius: 10px 10px 2px 10px;
+            max-width: 86%;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chat-step-panel {
+            padding: 11px 12px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 7px;
+        }
+
+        .chat-input-row input,
+        .chat-input-row select {
+            flex: 1;
+            padding: 7.5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+        }
+
+        .question-list-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 165px;
+            overflow-y: auto;
+        }
+
+        .q-option-btn {
+            text-align: left;
+            padding: 7px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--tvs-navy);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .q-option-btn:hover {
+            background: var(--tvs-navy);
+            color: #ffffff;
+            border-color: var(--tvs-navy);
+        }
+
+        .next-q-bar {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--tvs-navy);
+        }
+
+        /* Table Wrapper */
+        .table-container {
+            width: 100%;
+            max-height: calc(100vh - 305px);
+            min-height: 340px;
+            overflow: auto;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            animation: slideUpFade 0.45s ease-out;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: max-content;
+            font-size: 12px;
+        }
+
+        th, td {
+            border-right: 1px solid var(--border-soft);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 8px;
+            vertical-align: middle;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, var(--tvs-navy-light) 0%, var(--tvs-navy) 100%);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 11.5px;
+            text-align: center;
+            z-index: 20;
+            height: 40px;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--tvs-red);
+        }
+
+        .sticky-sno { position: sticky; left: 0; background: #ffffff; z-index: 10; width: 48px; text-align: center; font-weight: 700; color: var(--tvs-navy); }
+        .sticky-kpi { position: sticky; left: 48px; background: #ffffff; z-index: 10; width: 255px; max-width: 255px; line-height: 1.35; font-weight: 500; }
+        .sticky-cat { position: sticky; left: 303px; z-index: 10; width: 134px; font-weight: 700; font-size: 11px; text-align: center; }
+        .sticky-status { position: sticky; left: 437px; z-index: 10; width: 68px; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; }
+        .sticky-mtd { position: sticky; left: 505px; background: #f8fafc; z-index: 10; width: 72px; text-align: center; font-weight: 700; color: var(--tvs-navy); border-right: 2px solid var(--border-color); }
+
+        thead th.sticky-sno,
+        thead th.sticky-kpi,
+        thead th.sticky-cat,
+        thead th.sticky-status,
+        thead th.sticky-mtd {
+            z-index: 30;
+            background: linear-gradient(180deg, var(--tvs-navy-light) 0%, var(--tvs-navy) 100%);
+        }
+
+        .col-ach { width: 74px; text-align: center; font-weight: 700; background: #f8fafc; }
+        .col-sla { width: 155px; font-weight: 700; text-align: center; background: #f8fafc; color: var(--tvs-navy); }
+        .col-meas { width: 155px; text-align: center; color: var(--text-secondary); }
+        .col-form { width: 215px; font-size: 11px; line-height: 1.35; color: var(--text-secondary); background: #fcfdff; }
+        .col-small { width: 64px; text-align: center; font-weight: 600; }
+
+        tbody tr.kpi-row:hover td:not(.sticky-cat):not(.sticky-status) {
+            background-color: #f1f6fc;
+        }
+
+        .status-plan { background-color: var(--plan-bg) !important; color: var(--plan-text) !important; }
+        .status-actual { background-color: var(--actual-bg) !important; color: var(--actual-text) !important; }
+
+        .date-col { width: 56px; min-width: 56px; padding: 2px !important; text-align: center; }
+
+        .cell-input {
+            width: 100%;
+            height: 27px;
+            border: 1px solid transparent;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: transparent;
+            border-radius: 4px;
+            transition: all 0.14s ease;
+        }
+
+        .cell-input:hover { border-color: #94a3b8; background: #ffffff; }
+        .cell-input:focus {
+            outline: none;
+            border-color: var(--tvs-navy);
+            background: #eff6ff;
+            font-weight: 700;
+            box-shadow: 0 0 0 2px rgba(0, 43, 92, 0.15);
+        }
+
+        .badge-pass { display: inline-block; color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .badge-fail { display: inline-block; color: #b91c1c; background: #fee2e2; border: 1px solid #fca5a5; padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 20, 45, 0.58);
+            backdrop-filter: blur(3px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            padding: 22px 24px;
+            border-radius: var(--radius-lg);
+            width: 500px;
+            max-width: 96%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border-top: 4px solid var(--tvs-red);
+            animation: slideUpFade 0.2s ease-out;
+        }
+
+        .modal-content h3 { margin-bottom: 6px; color: var(--tvs-navy); font-size: 17px; font-weight: 800; }
+        .modal-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.45; }
+
+        .template-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .template-box code {
+            display: block;
+            margin-top: 5px;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            word-break: break-word;
+        }
+
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--tvs-navy); margin-bottom: 4px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 7.5px 10px; border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm); font-size: 12.5px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .btn-cancel { background: #e2e8f0; color: #1e293b; }
+        .btn-cancel:hover { background: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="brand-wrap">
+            <div class="tvs-badge">
+                <span>TVS</span>
+                <span class="scs-tag">SCS</span>
+            </div>
+            <div>
+                <h2>SLA &amp; KPI Daily Performance Dashboard</h2>
+                <div class="top-subtitle">Warehouse Operations &bull; Multi-Client &bull; Daily Plan vs Actual</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <span id="saveStatus">✓ Saved!</span>
+
+            <select id="clientFilter" onchange="loadDashboard()" title="Filter by Client">
+                <option value="ALL">All Clients</option>
+            </select>
+
+            <select id="locationFilter" onchange="loadDashboard()" title="Filter by WH Location">
+                <option value="ALL">All WH Locations</option>
+            </select>
+
+            <input type="month" id="monthPicker" onchange="loadDashboard()" title="Select Month">
+            <input type="text" id="searchInput" placeholder="Search KPI or SLA..." onkeyup="filterTable()">
+
+            <button class="btn btn-accent" onclick="openSetupModal(false)">📝 New Entry Setup</button>
+            <button class="btn btn-upload" onclick="openUploadModal('master')">📤 Upload Customers/KPIs</button>
+            <button class="btn btn-upload" onclick="openUploadModal('daily')">📅 Upload Daily Status</button>
+            <button class="btn btn-primary" onclick="openKpiModal()">+ Add New KPI</button>
+            <button class="btn btn-success" onclick="exportCSV()">⬇ Export CSV</button>
+        </div>
+    </div>
+
+    <!-- Header Info Bar -->
+    <div class="meta-bar">
+        <div class="meta-item">
+            <span class="meta-label">Client:</span>
+            <span class="meta-value" id="metaClient">Panasonic Life Solutions India Private Limited</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Month:</span>
+            <span class="meta-value" id="metaMonth">Oct-26</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">WH Location:</span>
+            <span class="meta-value" id="metaLocation">Faridabad</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Person responsible:</span>
+            <span class="meta-value" id="metaPerson">Pradeep Sharma</span>
+        </div>
+    </div>
+
+    <!-- Animated Summary Cards -->
+    <div class="summary-grid">
+        <div class="kpi-card">
+            <div class="kpi-card-title">Active KPI Parameters</div>
+            <div class="kpi-card-val" id="sumKpiCount">0</div>
+            <div class="kpi-card-sub">Filtered Client &amp; WH Scope</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Overall MTD Achievement</div>
+            <div class="kpi-card-val" id="sumOverallAch">0.0%</div>
+            <div class="kpi-card-sub">MTD Actual vs MTD Plan</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">SLA Targets Met</div>
+            <div class="kpi-card-val" id="sumTargetsMet">0 / 0</div>
+            <div class="kpi-card-sub">KPIs achieving target %</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Total MTD Plan</div>
+            <div class="kpi-card-val" id="sumMtdPlan">0</div>
+            <div class="kpi-card-sub">Cumulative planned volume</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Total MTD Actual</div>
+            <div class="kpi-card-val" id="sumMtdActual">0</div>
+            <div class="kpi-card-sub">Cumulative executed volume</div>
+        </div>
+    </div>
+
+    <!-- View Switcher -->
+    <div class="view-tabs">
+        <div class="tab-group">
+            <button class="tab-btn active" id="tabGrid" onclick="switchView('grid')">📋 Daily Entry Grid</button>
+            <button class="tab-btn" id="tabCharts" onclick="switchView('charts')">📈 Analytics &amp; Graphs</button>
+        </div>
+    </div>
+
+    <!-- Analytics Charts Section (4 Animated Graphs) -->
+    <div id="chartsSection">
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span>MTD Plan vs Actual by KPI Parameter</span><span class="chart-pill">KPI Volume</span></h3>
+                <div class="chart-box"><canvas id="planActualChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span>Achievement % vs Target %</span><span class="chart-pill">SLA %</span></h3>
+                <div class="chart-box"><canvas id="achievementChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span>Location-wise KPI Performance (Plan vs Actual)</span><span class="chart-pill">Location</span></h3>
+                <div class="chart-box"><canvas id="locationKpiChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span>Department / SLA-wise KPI Performance</span><span class="chart-pill">Department</span></h3>
+                <div class="chart-box"><canvas id="departmentKpiChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid Table Section -->
+    <div class="table-container" id="gridSection">
+        <table id="kpiTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Floating Chatbot Icon -->
+    <button type="button" class="chat-fab" id="chatFabBtn" onclick="toggleChatDrawer()" title="Open KPI Assistant">
+        💬
+    </button>
+
+    <!-- Floating Guided Chatbot Drawer -->
+    <div class="chat-drawer" id="chatDrawer">
+        <div class="chat-drawer-header">
+            <div class="chat-drawer-title">
+                <span>🤖</span>
+                <span>TVS SCS KPI Assistant</span>
+            </div>
+            <div class="chat-header-actions">
+                <button type="button" class="chat-mini-btn" onclick="changeBotScope()">Customer / Location</button>
+                <button type="button" class="chat-mini-btn" onclick="resetBotFlow()">Reset</button>
+                <button type="button" class="chat-mini-btn" onclick="toggleChatDrawer()">✕</button>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-step-panel" id="chatStepPanel"></div>
+    </div>
+
+    <!-- Modal 1: Ask Client, WH Location, Month & Person Responsible before starting new month/entry -->
+    <div class="modal" id="setupModal">
+        <div class="modal-content">
+            <h3>Start New Month / Entry Setup</h3>
+            <p class="modal-sub">
+                Pehle confirm karein ki aap kis <strong>Client</strong>, <strong>WH Location</strong>, aur <strong>Month</strong> ki entry fill karna chahte hain:
+            </p>
+            <div class="form-group">
+                <label>Client Name (Select or Type New)</label>
+                <input type="text" id="setup_client" list="clientList" value="Panasonic Life Solutions India Private Limited">
+                <datalist id="clientList"></datalist>
+            </div>
+            <div class="form-group">
+                <label>WH Location (Select or Type New)</label>
+                <input type="text" id="setup_location" list="locationList" value="Faridabad">
+                <datalist id="locationList"></datalist>
+            </div>
+            <div class="form-group">
+                <label>Month</label>
+                <input type="month" id="setup_month" value="2026-10">
+            </div>
+            <div class="form-group">
+                <label>Person Responsible</label>
+                <input type="text" id="setup_person" list="personList" value="Pradeep Sharma">
+                <datalist id="personList"></datalist>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeSetupModal()">Close</button>
+                <button class="btn btn-primary" onclick="applyEntrySetup()">Start Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Add New KPI Parameter (with Client & WH Location) -->
+    <div class="modal" id="kpiModal">
+        <div class="modal-content">
+            <h3>Add New KPI Parameter</h3>
+            <div class="form-group">
+                <label>Client Name</label>
+                <input type="text" id="m_client" list="clientList" placeholder="e.g. Panasonic Life Solutions India Private Limited">
+            </div>
+            <div class="form-group">
+                <label>WH Location</label>
+                <input type="text" id="m_location" list="locationList" placeholder="e.g. Faridabad">
+            </div>
+            <div class="form-group">
+                <label>Person Responsible</label>
+                <input type="text" id="m_person" list="personList" placeholder="e.g. Pradeep Sharma">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex:1"><label>S.No</label><input type="text" id="m_sno" placeholder="e.g. 24"></div>
+                <div class="form-group" style="flex:2"><label>SLA / Department Name</label><input type="text" id="m_sla" placeholder="e.g. Dispatch Performance"></div>
+            </div>
+            <div class="form-group"><label>KPI Parameter Description</label><input type="text" id="m_param" placeholder="Enter KPI condition..."></div>
+            <div class="form-group"><label>Measurement</label><input type="text" id="m_meas" placeholder="e.g. Percentage as per TAT"></div>
+            <div class="form-group"><label>Formula</label><input type="text" id="m_form" placeholder="e.g. Actual / Plan * 100"></div>
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex:1"><label>Type of SLA</label><input type="text" id="m_type" value="P2"></div>
+                <div class="form-group" style="flex:1"><label>Weightage</label><input type="text" id="m_weight" value="10%"></div>
+                <div class="form-group" style="flex:1"><label>Target %</label><input type="number" id="m_target" value="97"></div>
+            </div>
+            <div class="form-group"><label>Category</label><input type="text" id="m_cat" value="Outbound - Dispatched"></div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeKpiModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveNewKPI()">Save KPI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Bulk Upload (Customers/Locations/KPIs OR Daily Status) -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <h3 id="uploadTitle">Bulk Upload</h3>
+            <p class="modal-sub" id="uploadDesc"></p>
+
+            <div class="template-box">
+                <div><strong>Fixed Column Format:</strong></div>
+                <code id="uploadFormatCode"></code>
+                <div style="margin-top: 8px;">
+                    <a id="downloadTemplateLink" href="/api/download_template/master" class="btn btn-success" style="text-decoration:none;">
+                        ⬇ Download Fixed Excel Template
+                    </a>
+                </div>
+            </div>
+
+            <div class="form-group" id="uploadMonthGroup" style="display:none;">
+                <label>Fallback Month (if month_year column blank)</label>
+                <input type="month" id="upload_month" value="2026-10">
+            </div>
+
+            <div class="form-group">
+                <label>Select Excel (.xlsx) or CSV (.csv) File</label>
+                <input type="file" id="uploadFileInput" accept=".xlsx,.csv">
+            </div>
+
+            <div id="uploadResultMsg" style="font-size:12px; font-weight:600; margin-top:6px;"></div>
+
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeUploadModal()">Close</button>
+                <button class="btn btn-primary" onclick="submitBulkUpload()">Upload &amp; Process</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let currentData = [];
+    let allClients = ["Panasonic Life Solutions India Private Limited"];
+    let allLocations = ["Faridabad"];
+    let currentMonth = "2026-10";
+    let currentPerson = "Pradeep Sharma";
+    let currentUploadMode = "master";
+
+    let planActualChartInstance = null;
+    let achievementChartInstance = null;
+    let locationKpiChartInstance = null;
+    let departmentKpiChartInstance = null;
+
+    // Chatbot guided state: 'ask_name' -> 'ask_scope' -> 'select_question'
+    let botStep = "ask_name";
+    let botUserName = "";
+    let botSelectedCustomer = "ALL";
+    let botSelectedLocation = "ALL";
+    let botInitialized = false;
+
+    const ENGLISH_FIXED_QUESTIONS = [
+        {
+            id: "overall_mtd",
+            text: "What is the overall MTD Plan, MTD Actual, and Achievement %?",
+            answer: () => {
+                const count = currentData.length;
+                let planSum = 0, actualSum = 0;
+                currentData.forEach(k => {
+                    planSum += parseFloat(k.mtd_plan) || 0;
+                    actualSum += parseFloat(k.mtd_actual) || 0;
+                });
+                const ach = planSum > 0 ? ((actualSum / planSum) * 100).toFixed(1) : "0.0";
+                return `For <strong>${escapeHtml(botSelectedCustomer)}</strong> at <strong>${escapeHtml(botSelectedLocation)}</strong>: Active KPIs = <strong>${count}</strong>, Total MTD Plan = <strong>${planSum}</strong>, Total MTD Actual = <strong>${actualSum}</strong>, Overall Achievement = <strong>${ach}%</strong>.`;
+            }
+        },
+        {
+            id: "target_status",
+            text: "How many KPIs have met their target % and how many are lagging?",
+            answer: () => {
+                if (!currentData.length) return "No KPI records found for the selected customer and location.";
+                const met = currentData.filter(k => (parseFloat(k.achieved_pct) || 0) >= (parseFloat(k.target_pct) || 97));
+                const lagging = currentData.filter(k => (parseFloat(k.achieved_pct) || 0) < (parseFloat(k.target_pct) || 97));
+                const lagList = lagging.slice(0, 3).map(k => `#${k.s_no} ${k.sla} (${k.achieved_pct}%)`).join(", ");
+                return `<strong>${met.length} of ${currentData.length}</strong> KPIs have met their SLA target, while <strong>${lagging.length}</strong> KPIs are below target${lagging.length ? ` (${lagList})` : ""}.`;
+            }
+        },
+        {
+            id: "top_kpi",
+            text: "Which KPI currently has the highest Achievement %?",
+            answer: () => {
+                if (!currentData.length) return "No KPI records found for the selected customer and location.";
+                const top = [...currentData].sort((a, b) => (parseFloat(b.achieved_pct) || 0) - (parseFloat(a.achieved_pct) || 0))[0];
+                return `Top performing KPI is <strong>#${top.s_no} — ${escapeHtml(top.sla)}</strong> (${escapeHtml(top.kpi_parameter)}) with <strong>${top.achieved_pct}%</strong> achievement vs <strong>${top.target_pct}%</strong> target.`;
+            }
+        },
+        {
+            id: "lowest_kpi",
+            text: "Which KPI currently has the lowest Achievement %?",
+            answer: () => {
+                if (!currentData.length) return "No KPI records found for the selected customer and location.";
+                const low = [...currentData].sort((a, b) => (parseFloat(a.achieved_pct) || 0) - (parseFloat(b.achieved_pct) || 0))[0];
+                return `Lowest performing KPI is <strong>#${low.s_no} — ${escapeHtml(low.sla)}</strong> (${escapeHtml(low.kpi_parameter)}) with <strong>${low.achieved_pct}%</strong> achievement vs <strong>${low.target_pct}%</strong> target.`;
+            }
+        },
+        {
+            id: "department_breakdown",
+            text: "How are the departments / SLAs performing in terms of MTD Actual?",
+            answer: () => {
+                if (!currentData.length) return "No department / SLA data available for this selection.";
+                const deptMap = {};
+                currentData.forEach(k => {
+                    const dept = k.sla || "General SLA";
+                    if (!deptMap[dept]) deptMap[dept] = { plan: 0, actual: 0 };
+                    deptMap[dept].plan += parseFloat(k.mtd_plan) || 0;
+                    deptMap[dept].actual += parseFloat(k.mtd_actual) || 0;
+                });
+                const summary = Object.entries(deptMap)
+                    .map(([dept, v]) => `<strong>${escapeHtml(dept)}</strong>: ${v.actual}/${v.plan}`)
+                    .join(" | ");
+                return `Department / SLA MTD Actual vs Plan: ${summary}.`;
+            }
+        }
+    ];
+
+    function appendBotMsg(htmlContent) {
+        const win = document.getElementById("chatMessages");
+        const div = document.createElement("div");
+        div.className = "msg-bot";
+        div.innerHTML = htmlContent;
+        win.appendChild(div);
+        win.scrollTop = win.scrollHeight;
+    }
+
+    function appendUserMsg(textContent) {
+        const win = document.getElementById("chatMessages");
+        const div = document.createElement("div");
+        div.className = "msg-user";
+        div.innerText = textContent;
+        win.appendChild(div);
+        win.scrollTop = win.scrollHeight;
+    }
+
+    function toggleChatDrawer() {
+        const drawer = document.getElementById("chatDrawer");
+        const isOpen = drawer.style.display === "block";
+        drawer.style.display = isOpen ? "none" : "block";
+        if (!isOpen && !botInitialized) {
+            botInitialized = true;
+            startBotIntro();
+        }
+    }
+
+    function startBotIntro() {
+        botStep = "ask_name";
+        document.getElementById("chatMessages").innerHTML = "";
+        appendBotMsg(
+            "Hello! I am the <strong>TVS SCS KPI Assistant</strong>. I help you inspect KPI performance, SLA targets, location metrics, and department summaries.<br><br>May I know your <strong>name</strong> please?"
+        );
+        renderBotStepPanel();
+    }
+
+    function resetBotFlow() {
+        botUserName = "";
+        botSelectedCustomer = document.getElementById("clientFilter").value || "ALL";
+        botSelectedLocation = document.getElementById("locationFilter").value || "ALL";
+        startBotIntro();
+    }
+
+    function changeBotScope() {
+        if (!botUserName) {
+            startBotIntro();
+            return;
+        }
+        botStep = "ask_scope";
+        appendBotMsg(
+            `Sure, <strong>${escapeHtml(botUserName)}</strong>. Please select or confirm the <strong>Customer</strong> and <strong>WH Location</strong> you want to know about:`
+        );
+        renderBotStepPanel();
+    }
+
+    function renderBotStepPanel() {
+        const panel = document.getElementById("chatStepPanel");
+
+        if (botStep === "ask_name") {
+            panel.innerHTML = `
+                <div class="chat-input-row">
+                    <input type="text" id="botNameInput" placeholder="Enter your name..." onkeydown="if(event.key==='Enter') submitBotName()">
+                    <button type="button" class="btn btn-primary" onclick="submitBotName()">Continue</button>
+                </div>
+            `;
+            setTimeout(() => document.getElementById("botNameInput")?.focus(), 50);
+            return;
+        }
+
+        if (botStep === "ask_scope") {
+            const custOptions = [`<option value="ALL">All Customers</option>`]
+                .concat(allClients.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`))
+                .join("");
+            const locOptions = [`<option value="ALL">All WH Locations</option>`]
+                .concat(allLocations.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`))
+                .join("");
+
+            panel.innerHTML = `
+                <div style="display:flex; flex-direction:column; gap:7px;">
+                    <select id="botCustomerSelect">${custOptions}</select>
+                    <div class="chat-input-row">
+                        <select id="botLocationSelect">${locOptions}</select>
+                        <button type="button" class="btn btn-primary" onclick="submitBotScope()">Show Questions</button>
+                    </div>
+                </div>
+            `;
+            const cSel = document.getElementById("botCustomerSelect");
+            const lSel = document.getElementById("botLocationSelect");
+            if (cSel && [...cSel.options].some(o => o.value === botSelectedCustomer)) cSel.value = botSelectedCustomer;
+            if (lSel && [...lSel.options].some(o => o.value === botSelectedLocation)) lSel.value = botSelectedLocation;
+            return;
+        }
+
+        // Step 3: All fixed questions shown together + option to pick next question
+        const qButtonsHtml = ENGLISH_FIXED_QUESTIONS.map((q, idx) => `
+            <button type="button" class="q-option-btn" onclick="handleFixedQuestionSelect('${q.id}')">
+                ${idx + 1}. ${escapeHtml(q.text)}
+            </button>
+        `).join("");
+
+        panel.innerHTML = `
+            <div class="question-list-box" id="allFixedQuestionsBox">
+                ${qButtonsHtml}
+            </div>
+            <div class="next-q-bar">
+                <span>Select any question above or pick next:</span>
+                <button type="button" class="btn btn-accent" style="border:1px solid var(--border-color); padding:4px 9px; font-size:11px;" onclick="promptNextQuestion()">
+                    Next Question ↻
+                </button>
+            </div>
+        `;
+    }
+
+    function submitBotName() {
+        const input = document.getElementById("botNameInput");
+        const nameVal = (input?.value || "").trim() || "Guest";
+        botUserName = nameVal;
+        appendUserMsg(nameVal);
+
+        botSelectedCustomer = document.getElementById("clientFilter").value || "ALL";
+        botSelectedLocation = document.getElementById("locationFilter").value || "ALL";
+
+        botStep = "ask_scope";
+        appendBotMsg(
+            `Nice to meet you, <strong>${escapeHtml(botUserName)}</strong>! Which <strong>Customer</strong> and <strong>WH Location</strong> would you like to know about?`
+        );
+        renderBotStepPanel();
+    }
+
+    async function submitBotScope() {
+        const cVal = document.getElementById("botCustomerSelect")?.value || "ALL";
+        const lVal = document.getElementById("botLocationSelect")?.value || "ALL";
+        botSelectedCustomer = cVal;
+        botSelectedLocation = lVal;
+
+        appendUserMsg(`Customer: ${cVal === "ALL" ? "All Customers" : cVal} | Location: ${lVal === "ALL" ? "All WH Locations" : lVal}`);
+
+        // Sync dashboard filters so KPI data matches selected customer & location
+        document.getElementById("clientFilter").value = cVal;
+        document.getElementById("locationFilter").value = lVal;
+        await loadDashboard();
+
+        botStep = "select_question";
+        appendBotMsg(
+            `Great, <strong>${escapeHtml(botUserName)}</strong>. Here are all available questions. Please select one:`
+        );
+        renderBotStepPanel();
+    }
+
+    function handleFixedQuestionSelect(qId) {
+        const qObj = ENGLISH_FIXED_QUESTIONS.find(q => q.id === qId);
+        if (!qObj) return;
+        appendUserMsg(qObj.text);
+        appendBotMsg(qObj.answer());
+        appendBotMsg("Would you like to select another question from the list below for your next query?");
+        renderBotStepPanel();
+    }
+
+    function promptNextQuestion() {
+        appendBotMsg("Please select your next question from the list below:");
+        renderBotStepPanel();
+    }
+
+    window.onload = async () => {
+        document.getElementById('monthPicker').value = "2026-10";
+        await loadDashboard();
+        openSetupModal(true);
+    };
+
+    function formatMonthShort(yyyyMm) {
+        const [yyyy, mm] = yyyyMm.split("-");
+        const dateObj = new Date(`${yyyy}-${mm}-01`);
+        const monthShort = dateObj.toLocaleString('en-US', { month: 'short' });
+        const yy = yyyy.slice(-2);
+        return `${monthShort}-${yy}`;
+    }
+
+    function populateDropdownsAndDatalists(clients, locations, persons) {
+        allClients = clients.length ? clients : ["Panasonic Life Solutions India Private Limited"];
+        allLocations = locations.length ? locations : ["Faridabad"];
+
+        const clientFilter = document.getElementById('clientFilter');
+        const locationFilter = document.getElementById('locationFilter');
+        const prevClient = clientFilter.value;
+        const prevLoc = locationFilter.value;
+
+        clientFilter.innerHTML = `<option value="ALL">All Clients</option>` +
+            clients.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        locationFilter.innerHTML = `<option value="ALL">All WH Locations</option>` +
+            locations.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+        clientFilter.value = clients.includes(prevClient) || prevClient === "ALL" ? prevClient : "ALL";
+        locationFilter.value = locations.includes(prevLoc) || prevLoc === "ALL" ? prevLoc : "ALL";
+
+        document.getElementById('clientList').innerHTML =
+            clients.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+        document.getElementById('locationList').innerHTML =
+            locations.map(l => `<option value="${escapeHtml(l)}"></option>`).join('');
+        document.getElementById('personList').innerHTML =
+            persons.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function switchView(mode) {
+        const gridSec = document.getElementById('gridSection');
+        const chartSec = document.getElementById('chartsSection');
+        const tabGrid = document.getElementById('tabGrid');
+        const tabCharts = document.getElementById('tabCharts');
+
+        if (mode === 'charts') {
+            gridSec.style.display = 'none';
+            chartSec.style.display = 'flex';
+            tabGrid.classList.remove('active');
+            tabCharts.classList.add('active');
+            renderCharts();
+        } else {
+            gridSec.style.display = 'block';
+            chartSec.style.display = 'none';
+            tabGrid.classList.add('active');
+            tabCharts.classList.remove('active');
+        }
+    }
+
+    function updateSummaryCards() {
+        const totalKpis = currentData.length;
+        let totalPlan = 0;
+        let totalActual = 0;
+        let targetsMet = 0;
+
+        currentData.forEach(k => {
+            const p = parseFloat(k.mtd_plan) || 0;
+            const a = parseFloat(k.mtd_actual) || 0;
+            totalPlan += p;
+            totalActual += a;
+            if ((parseFloat(k.achieved_pct) || 0) >= (parseFloat(k.target_pct) || 97)) {
+                targetsMet += 1;
+            }
+        });
+
+        const overallAch = totalPlan > 0 ? ((totalActual / totalPlan) * 100).toFixed(1) : "0.0";
+
+        document.getElementById('sumKpiCount').innerText = totalKpis;
+        document.getElementById('sumOverallAch').innerText = `${overallAch}%`;
+        document.getElementById('sumTargetsMet').innerText = `${targetsMet} / ${totalKpis}`;
+        document.getElementById('sumMtdPlan').innerText = Number.isInteger(totalPlan) ? totalPlan : totalPlan.toFixed(2);
+        document.getElementById('sumMtdActual').innerText = Number.isInteger(totalActual) ? totalActual : totalActual.toFixed(2);
+    }
+
+    function renderCharts() {
+        const labels = currentData.map(k => `#${k.s_no} ${k.sla}`);
+        const planVals = currentData.map(k => parseFloat(k.mtd_plan) || 0);
+        const actualVals = currentData.map(k => parseFloat(k.mtd_actual) || 0);
+        const achVals = currentData.map(k => parseFloat(k.achieved_pct) || 0);
+        const targetVals = currentData.map(k => parseFloat(k.target_pct) || 97);
+
+        // Location-wise KPI Performance (MTD Plan vs Actual)
+        const locMap = {};
+        currentData.forEach(k => {
+            const loc = k.wh_location || "Faridabad";
+            if (!locMap[loc]) locMap[loc] = { plan: 0, actual: 0 };
+            locMap[loc].plan += parseFloat(k.mtd_plan) || 0;
+            locMap[loc].actual += parseFloat(k.mtd_actual) || 0;
+        });
+        const locLabels = Object.keys(locMap);
+        const locPlanVals = locLabels.map(l => locMap[l].plan);
+        const locActualVals = locLabels.map(l => locMap[l].actual);
+
+        // Department / SLA-wise KPI Performance (MTD Plan vs Actual)
+        const deptMap = {};
+        currentData.forEach(k => {
+            const dept = k.sla || "General SLA";
+            if (!deptMap[dept]) deptMap[dept] = { plan: 0, actual: 0 };
+            deptMap[dept].plan += parseFloat(k.mtd_plan) || 0;
+            deptMap[dept].actual += parseFloat(k.mtd_actual) || 0;
+        });
+        const deptLabels = Object.keys(deptMap);
+        const deptPlanVals = deptLabels.map(d => deptMap[d].plan);
+        const deptActualVals = deptLabels.map(d => deptMap[d].actual);
+
+        if (planActualChartInstance) planActualChartInstance.destroy();
+        if (achievementChartInstance) achievementChartInstance.destroy();
+        if (locationKpiChartInstance) locationKpiChartInstance.destroy();
+        if (departmentKpiChartInstance) departmentKpiChartInstance.destroy();
+
+        const ctx1 = document.getElementById('planActualChart').getContext('2d');
+        planActualChartInstance = new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'MTD Plan',
+                        data: planVals,
+                        backgroundColor: 'rgba(0, 43, 92, 0.85)',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'MTD Actual',
+                        data: actualVals,
+                        backgroundColor: 'rgba(227, 24, 55, 0.85)',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 750, easing: 'easeOutQuart' },
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    x: { ticks: { font: { size: 10 } } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        const ctx2 = document.getElementById('achievementChart').getContext('2d');
+        achievementChartInstance = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'Achieved %',
+                        data: achVals,
+                        backgroundColor: achVals.map((v, i) => v >= targetVals[i] ? 'rgba(13, 148, 136, 0.85)' : 'rgba(227, 24, 55, 0.80)'),
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Target %',
+                        data: targetVals,
+                        type: 'line',
+                        borderColor: '#002b5c',
+                        backgroundColor: '#002b5c',
+                        borderWidth: 2.5,
+                        tension: 0.3,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 750, easing: 'easeOutQuart' },
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    x: { ticks: { font: { size: 10 } } },
+                    y: { beginAtZero: true, suggestedMax: 110 }
+                }
+            }
+        });
+
+        const ctx3 = document.getElementById('locationKpiChart').getContext('2d');
+        locationKpiChartInstance = new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: locLabels,
+                datasets: [
+                    {
+                        label: 'Location MTD Plan',
+                        data: locPlanVals,
+                        backgroundColor: 'rgba(0, 43, 92, 0.88)',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Location MTD Actual',
+                        data: locActualVals,
+                        backgroundColor: 'rgba(13, 148, 136, 0.88)',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 800, easing: 'easeOutBounce' },
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    x: { ticks: { font: { size: 11, weight: '600' } } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        const ctx4 = document.getElementById('departmentKpiChart').getContext('2d');
+        departmentKpiChartInstance = new Chart(ctx4, {
+            type: 'bar',
+            data: {
+                labels: deptLabels,
+                datasets: [
+                    {
+                        label: 'Department MTD Plan',
+                        data: deptPlanVals,
+                        backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Department MTD Actual',
+                        data: deptActualVals,
+                        backgroundColor: 'rgba(227, 24, 55, 0.85)',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 800, easing: 'easeOutQuart' },
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    x: { ticks: { font: { size: 10, weight: '600' } } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    async function loadDashboard() {
+        currentMonth = document.getElementById('monthPicker').value || "2026-10";
+        const clientVal = document.getElementById('clientFilter').value || "ALL";
+        const locVal = document.getElementById('locationFilter').value || "ALL";
+
+        const params = new URLSearchParams({
+            month: currentMonth,
+            client: clientVal,
+            location: locVal
+        });
+
+        const res = await fetch(`/api/dashboard?${params.toString()}`);
+        const data = await res.json();
+        currentData = data.kpis;
+        currentPerson = data.person_responsible || "Pradeep Sharma";
+
+        populateDropdownsAndDatalists(
+            data.clients || [],
+            data.locations || [],
+            data.persons || []
+        );
+
+        document.getElementById('metaClient').innerText =
+            clientVal === "ALL" ? (data.clients?.[0] || "Panasonic Life Solutions India Private Limited") : clientVal;
+        document.getElementById('metaMonth').innerText = formatMonthShort(data.month_year);
+        document.getElementById('metaLocation').innerText =
+            locVal === "ALL" ? (data.locations?.[0] || "Faridabad") : locVal;
+        document.getElementById('metaPerson').innerText = currentPerson;
+
+        updateSummaryCards();
+        renderTable(data);
+
+        if (document.getElementById('chartsSection').style.display === 'flex') {
+            renderCharts();
+        }
+    }
+
+    function renderTable(data) {
+        const thead = document.getElementById('tableHead');
+        const tbody = document.getElementById('tableBody');
+        const numDays = data.num_days;
+        const monthShort = formatMonthShort(data.month_year);
+
+        let headHTML = `
+            <tr>
+                <th class="sticky-sno">S.No</th>
+                <th class="sticky-kpi">KPI Parameters</th>
+                <th class="sticky-cat">Category</th>
+                <th class="sticky-status">Status</th>
+                <th class="sticky-mtd">${monthShort} MTD</th>
+                <th class="col-ach">Ach %</th>
+                <th class="col-sla">SLA</th>
+                <th class="col-meas">Measurement</th>
+                <th class="col-form">Formula</th>
+                <th class="col-small">Type</th>
+                <th class="col-small">Freq</th>
+                <th class="col-small">Wt %</th>
+                <th class="col-small">Target</th>
+        `;
+
+        for (let d = 1; d <= numDays; d++) {
+            const dayStr = String(d).padStart(2, '0');
+            headHTML += `<th class="date-col">${dayStr}</th>`;
+        }
+        headHTML += `</tr>`;
+        thead.innerHTML = headHTML;
+
+        let bodyHTML = "";
+        data.kpis.forEach(kpi => {
+            const textColor = kpi.category_color === '#f59e0b' ? '#000' : '#fff';
+            const achClass = kpi.achieved_pct >= kpi.target_pct ? 'badge-pass' : 'badge-fail';
+            const searchStr = `${kpi.client || ''} ${kpi.wh_location || ''} ${kpi.person_responsible || ''} ${kpi.sla} ${kpi.kpi_parameter} ${kpi.category}`.toLowerCase();
+
+            // ROW 1: PLAN
+            bodyHTML += `
+                <tr class="kpi-row" data-search="${escapeHtml(searchStr)}">
+                    <td rowspan="2" class="sticky-sno">${escapeHtml(kpi.s_no)}</td>
+                    <td rowspan="2" class="sticky-kpi">${escapeHtml(kpi.kpi_parameter)}</td>
+                    <td class="sticky-cat" style="background:${kpi.category_color}; color:${textColor};">${escapeHtml(kpi.category)}</td>
+                    <td class="sticky-status status-plan">Plan</td>
+                    <td class="sticky-mtd" id="mtd-plan-${kpi.id}">${kpi.mtd_plan}</td>
+                    <td rowspan="2" class="col-ach"><span id="ach-${kpi.id}" class="${achClass}">${kpi.achieved_pct}%</span></td>
+                    <td rowspan="2" class="col-sla">${escapeHtml(kpi.sla)}</td>
+                    <td rowspan="2" class="col-meas">${escapeHtml(kpi.measurement)}</td>
+                    <td rowspan="2" class="col-form">${escapeHtml(kpi.formula)}</td>
+                    <td rowspan="2" class="col-small">${escapeHtml(kpi.type_of_sla)}</td>
+                    <td rowspan="2" class="col-small">${escapeHtml(kpi.frequency)}</td>
+                    <td rowspan="2" class="col-small">${escapeHtml(kpi.weightage)}</td>
+                    <td rowspan="2" class="col-small">${kpi.target_pct}%</td>
+            `;
+
+            for (let d = 1; d <= numDays; d++) {
+                const dayStr = String(d).padStart(2, '0');
+                const val = kpi.days[dayStr]?.plan ?? "0";
+                bodyHTML += `
+                    <td class="date-col">
+                        <input type="text" class="cell-input plan-input-${kpi.id}"
+                               value="${escapeHtml(val)}"
+                               onchange="updateCell(${kpi.id}, ${d}, 'plan', this.value)"
+                               onkeydown="if(event.key==='Enter') this.blur()">
+                    </td>`;
+            }
+            bodyHTML += `</tr>`;
+
+            // ROW 2: ACTUAL
+            bodyHTML += `
+                <tr class="kpi-row" data-search="${escapeHtml(searchStr)}">
+                    <td class="sticky-cat" style="background:${kpi.category_color}; color:${textColor};">${escapeHtml(kpi.category)}</td>
+                    <td class="sticky-status status-actual">Actual</td>
+                    <td class="sticky-mtd" id="mtd-actual-${kpi.id}">${kpi.mtd_actual}</td>
+            `;
+
+            for (let d = 1; d <= numDays; d++) {
+                const dayStr = String(d).padStart(2, '0');
+                const val = kpi.days[dayStr]?.actual ?? "0";
+                bodyHTML += `
+                    <td class="date-col">
+                        <input type="text" class="cell-input actual-input-${kpi.id}"
+                               value="${escapeHtml(val)}"
+                               onchange="updateCell(${kpi.id}, ${d}, 'actual', this.value)"
+                               onkeydown="if(event.key==='Enter') this.blur()">
+                    </td>`;
+            }
+            bodyHTML += `</tr>`;
+        });
+
+        tbody.innerHTML = bodyHTML;
+    }
+
+    async function updateCell(kpiId, day, field, value) {
+        const statusEl = document.getElementById('saveStatus');
+        statusEl.innerText = "Saving...";
+        statusEl.style.opacity = 1;
+
+        const kpiObj = currentData.find(k => k.id === kpiId);
+
+        await fetch('/api/update_cell', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                kpi_id: kpiId,
+                client: kpiObj?.client || document.getElementById('metaClient').innerText,
+                wh_location: kpiObj?.wh_location || document.getElementById('metaLocation').innerText,
+                month_year: currentMonth,
+                day: day,
+                field: field,
+                value: value
+            })
+        });
+
+        recalculateRowMTD(kpiId);
+        statusEl.innerText = "✓ Saved!";
+        setTimeout(() => { statusEl.style.opacity = 0; }, 1500);
+    }
+
+    function recalculateRowMTD(kpiId) {
+        let planSum = 0;
+        let actualSum = 0;
+
+        document.querySelectorAll(`.plan-input-${kpiId}`).forEach(inp => {
+            const num = parseFloat(inp.value);
+            if (!isNaN(num)) planSum += num;
+        });
+
+        document.querySelectorAll(`.actual-input-${kpiId}`).forEach(inp => {
+            const num = parseFloat(inp.value);
+            if (!isNaN(num)) actualSum += num;
+        });
+
+        const formattedPlan = Number.isInteger(planSum) ? planSum : planSum.toFixed(2);
+        const formattedActual = Number.isInteger(actualSum) ? actualSum : actualSum.toFixed(2);
+
+        document.getElementById(`mtd-plan-${kpiId}`).innerText = formattedPlan;
+        document.getElementById(`mtd-actual-${kpiId}`).innerText = formattedActual;
+
+        const kpiObj = currentData.find(k => k.id === kpiId);
+        const achPct = planSum > 0 ? ((actualSum / planSum) * 100).toFixed(1) : "0.0";
+        const achEl = document.getElementById(`ach-${kpiId}`);
+        achEl.innerText = `${achPct}%`;
+        achEl.className = parseFloat(achPct) >= (kpiObj?.target_pct ?? 97) ? 'badge-pass' : 'badge-fail';
+
+        if (kpiObj) {
+            kpiObj.mtd_plan = formattedPlan;
+            kpiObj.mtd_actual = formattedActual;
+            kpiObj.achieved_pct = parseFloat(achPct);
+        }
+        updateSummaryCards();
+    }
+
+    function filterTable() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.kpi-row').forEach(row => {
+            row.style.display = row.dataset.search.includes(q) ? '' : 'none';
+        });
+    }
+
+    /* Setup Modal Functions */
+    function openSetupModal() {
+        const activeClient = document.getElementById('clientFilter').value;
+        const activeLoc = document.getElementById('locationFilter').value;
+
+        document.getElementById('setup_client').value =
+            activeClient !== "ALL" ? activeClient : document.getElementById('metaClient').innerText;
+        document.getElementById('setup_location').value =
+            activeLoc !== "ALL" ? activeLoc : document.getElementById('metaLocation').innerText;
+        document.getElementById('setup_month').value = document.getElementById('monthPicker').value || "2026-10";
+        document.getElementById('setup_person').value = document.getElementById('metaPerson').innerText || "Pradeep Sharma";
+
+        document.getElementById('setupModal').style.display = 'flex';
+    }
+
+    function closeSetupModal() {
+        document.getElementById('setupModal').style.display = 'none';
+    }
+
+    async function applyEntrySetup() {
+        const client = document.getElementById('setup_client').value.trim() || "Panasonic Life Solutions India Private Limited";
+        const location = document.getElementById('setup_location').value.trim() || "Faridabad";
+        const month = document.getElementById('setup_month').value || "2026-10";
+        const person = document.getElementById('setup_person').value.trim() || "Pradeep Sharma";
+
+        document.getElementById('monthPicker').value = month;
+        document.getElementById('metaClient').innerText = client;
+        document.getElementById('metaLocation').innerText = location;
+        document.getElementById('metaMonth').innerText = formatMonthShort(month);
+        document.getElementById('metaPerson').innerText = person;
+
+        const clientFilter = document.getElementById('clientFilter');
+        if (![...clientFilter.options].some(o => o.value === client)) {
+            const opt = document.createElement('option');
+            opt.value = client;
+            opt.text = client;
+            clientFilter.add(opt);
+        }
+        clientFilter.value = client;
+
+        const locationFilter = document.getElementById('locationFilter');
+        if (![...locationFilter.options].some(o => o.value === location)) {
+            const opt = document.createElement('option');
+            opt.value = location;
+            opt.text = location;
+            locationFilter.add(opt);
+        }
+        locationFilter.value = location;
+
+        closeSetupModal();
+        await loadDashboard();
+        document.getElementById('metaPerson').innerText = person;
+    }
+
+    /* Add KPI Modal Functions */
+    function openKpiModal() {
+        const activeClient = document.getElementById('clientFilter').value;
+        const activeLoc = document.getElementById('locationFilter').value;
+
+        document.getElementById('m_client').value =
+            activeClient !== "ALL" ? activeClient : document.getElementById('metaClient').innerText;
+        document.getElementById('m_location').value =
+            activeLoc !== "ALL" ? activeLoc : document.getElementById('metaLocation').innerText;
+        document.getElementById('m_person').value =
+            document.getElementById('metaPerson').innerText || "Pradeep Sharma";
+
+        document.getElementById('kpiModal').style.display = 'flex';
+    }
+
+    function closeKpiModal() {
+        document.getElementById('kpiModal').style.display = 'none';
+    }
+
+    async function saveNewKPI() {
+        const clientVal = document.getElementById('m_client').value.trim() || "Panasonic Life Solutions India Private Limited";
+        const locVal = document.getElementById('m_location').value.trim() || "Faridabad";
+        const personVal = document.getElementById('m_person').value.trim() || "Pradeep Sharma";
+
+        const payload = {
+            client: clientVal,
+            wh_location: locVal,
+            person_responsible: personVal,
+            s_no: document.getElementById('m_sno').value,
+            sla: document.getElementById('m_sla').value,
+            kpi_parameter: document.getElementById('m_param').value,
+            measurement: document.getElementById('m_meas').value,
+            formula: document.getElementById('m_form').value,
+            type_of_sla: document.getElementById('m_type').value,
+            weightage: document.getElementById('m_weight').value,
+            target_pct: document.getElementById('m_target').value,
+            category: document.getElementById('m_cat').value
+        };
+
+        await fetch('/api/add_kpi', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        closeKpiModal();
+        await loadDashboard();
+    }
+
+    /* Bulk Upload Modal Functions */
+    function openUploadModal(mode) {
+        currentUploadMode = mode;
+        document.getElementById('uploadFileInput').value = "";
+        document.getElementById('uploadResultMsg').innerText = "";
+        document.getElementById('upload_month').value = currentMonth;
+
+        if (mode === 'master') {
+            document.getElementById('uploadTitle').innerText = "Bulk Upload: Customers, WH Locations & KPIs";
+            document.getElementById('uploadDesc').innerText =
+                "Upload Excel/CSV in fixed format to create new Customers, WH Locations, Person Responsible, and KPIs.";
+            document.getElementById('uploadFormatCode').innerText =
+                "client | wh_location | person_responsible | s_no | sla | kpi_parameter | measurement | formula | type_of_sla | frequency | weightage | target_pct | category";
+            document.getElementById('downloadTemplateLink').href = "/api/download_template/master";
+            document.getElementById('uploadMonthGroup').style.display = "none";
+        } else {
+            document.getElementById('uploadTitle').innerText = "Bulk Upload: Daily Status (Plan & Actual)";
+            document.getElementById('uploadDesc').innerText =
+                "Upload date-wise (01-31) Plan and Actual status per Customer and WH Location.";
+            document.getElementById('uploadFormatCode').innerText =
+                "client | wh_location | month_year (YYYY-MM) | day (01-31) | s_no | kpi_parameter | plan | actual";
+            document.getElementById('downloadTemplateLink').href = "/api/download_template/daily";
+            document.getElementById('uploadMonthGroup').style.display = "block";
+        }
+
+        document.getElementById('uploadModal').style.display = 'flex';
+    }
+
+    function closeUploadModal() {
+        document.getElementById('uploadModal').style.display = 'none';
+    }
+
+    async function submitBulkUpload() {
+        const fileInput = document.getElementById('uploadFileInput');
+        const msgEl = document.getElementById('uploadResultMsg');
+
+        if (!fileInput.files.length) {
+            msgEl.style.color = "#b91c1c";
+            msgEl.innerText = "Please select an .xlsx or .csv file first.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        if (currentUploadMode === 'daily') {
+            formData.append("month_year", document.getElementById('upload_month').value || currentMonth);
+        }
+
+        const endpoint = currentUploadMode === 'master' ? "/api/upload_master" : "/api/upload_daily_status";
+        msgEl.style.color = "#002b5c";
+        msgEl.innerText = "Uploading and processing...";
+
+        const res = await fetch(endpoint, {
+            method: "POST",
+            body: formData
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.status !== "success") {
+            msgEl.style.color = "#b91c1c";
+            msgEl.innerText = data.message || "Upload failed.";
+            return;
+        }
+
+        msgEl.style.color = "#15803d";
+        msgEl.innerText = currentUploadMode === 'master'
+            ? `✓ Uploaded! Added ${data.added_kpis} KPI(s) across ${data.clients_count} client(s) & ${data.locations_count} location(s).`
+            : `✓ Uploaded! Updated ${data.updated_cells} daily Plan/Actual value(s).`;
+
+        await loadDashboard();
+    }
+
+    function exportCSV() {
+        let csv = [];
+        const rows = document.querySelectorAll("#kpiTable tr");
+        rows.forEach(row => {
+            let rowData = [];
+            row.querySelectorAll("th, td").forEach(cell => {
+                const input = cell.querySelector("input");
+                let text = input ? input.value : cell.innerText;
+                rowData.push('"' + text.replace(/"/g, '""').replace(/\n/g, ' ') + '"');
+            });
+            csv.push(rowData.join(","));
+        });
+        const blob = new Blob([csv.join("\n")], { type: "text/csv" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `KPI_Dashboard_${currentMonth}.csv`;
+        link.click();
+    }
+</script>
+</body>
+</html>

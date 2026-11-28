@@ -1,0 +1,340 @@
+{
+    "kpis": [
+        {
+            "id": 1,
+            "s_no": "1",
+            "sla": "Unloading Performance",
+            "kpi_parameter": "Vehicle received before 4 PM to be unloaded on same biz day",
+            "measurement": "Percentage of vehicle unloaded as per TAT",
+            "formula": "Total no of vehicle unloaded as per cutoff / Total no of vehicles received",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Number of Truck",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 2,
+            "s_no": "3",
+            "sla": "GRN Performance",
+            "kpi_parameter": "GRN on same biz day for vehicle received before 2 PM",
+            "measurement": "Percentage of GRN made as per TAT",
+            "formula": "No of invoices GRN done for the day as per cutoff / Total no of invoices received",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Number of GRN",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 3,
+            "s_no": "5",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "In-City-Pickslip raised till 2:00 PM to be processed & delivered same day (Faridabad Local)",
+            "measurement": "Percentage of orders executed as per defined cut-off",
+            "formula": "No of Orders executed as per defined cut-off / No of orders planned",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 4,
+            "s_no": "6",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "In-City- Pickslip received after cut-off should be processed by EOD and delivery before 2:00 PM next day",
+            "measurement": "Pick Slip Upto 7:00 Pm",
+            "formula": "No of Pickslip processed for the day as per cutoff / Total no of pickslip received",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 5,
+            "s_no": "7",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "Upcountry- Pick Slip raised till 5:00 PM to processed by same day Dispatch",
+            "measurement": "Order execution performance % (in-city)",
+            "formula": "No of orders executed within defined cut-off / total no of invoices raised",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 6,
+            "s_no": "8",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "Upcountry- Pickslip received after cut-off should be processed (Invoicing) by EOD and Dispatch next day",
+            "measurement": "Pick Slip Upto 7:00 Pm",
+            "formula": "No of orders executed within defined cut-off / total no of invoices raised",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 7,
+            "s_no": "9",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "Upcountry-Invoices received after cut-off should be processed next day Dispatch (After 7.00 PM)",
+            "measurement": "Order execution performance % (Upcountry)",
+            "formula": "No of orders executed within defined cut-off / total no of invoices raised",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 8,
+            "s_no": "10",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "TMS : Dispatch 100% Dispatch by TMS, to be Update on Real time at the time of Dispatch Same Day",
+            "measurement": "Daily Realtime Updates",
+            "formula": "Total no of invoices updated in TMS / Total no of Invoices planned to update in TMS",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 9,
+            "s_no": "11",
+            "sla": "Order Execution Performance",
+            "kpi_parameter": "STN: Pick Slip to be Execute N+2 Days 100% Dispatch from Warehouse",
+            "measurement": "Order execution performance % (Upcountry)",
+            "formula": "No of orders executed within defined cut-off for despatches / total no of STN invoices",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "10%",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 10,
+            "s_no": "22",
+            "sla": "INVENTORY - Daily SKU Audit PLAN adherence",
+            "kpi_parameter": "Daily Cycle Count of ABC class wise sku wise",
+            "measurement": "Adherence %",
+            "formula": "(No of actual counted SKU / No of planned SKU for counting) X 100",
+            "type_of_sla": "P3",
+            "frequency": "Daily",
+            "weightage": "15%",
+            "target_pct": 100.0,
+            "category": "Cycle Count - Number of SKU",
+            "category_color": "#1d4ed8",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 11,
+            "s_no": "23",
+            "sla": "INVENTORY - Daily SKU qty audit accuracy",
+            "kpi_parameter": "Daily Cycle Count of ABC class wise and qty wise",
+            "measurement": "Accuracy %",
+            "formula": "(Total count of physical Qty matched with system / Total Qty SKUWISE) X 100",
+            "type_of_sla": "P3",
+            "frequency": "Daily",
+            "weightage": "15%",
+            "target_pct": 100.0,
+            "category": "Cycle Count - Accuracy",
+            "category_color": "#9333ea",
+            "client": "Panasonic Life Solutions India Private Limited",
+            "wh_location": "Faridabad",
+            "person_responsible": "Pradeep Sharma"
+        },
+        {
+            "id": 12,
+            "client": "Hindustan Zinc Limited",
+            "wh_location": "Udaipur",
+            "person_responsible": "Udai S",
+            "s_no": "1",
+            "sla": "INWARD  - Unloading PERFORMANCE %",
+            "kpi_parameter": "Timely Unloading of material at MEGA Warehouse as per define SLA. All the vehicle, which report by MEGA WH by 3PM to be unloaded by same day",
+            "measurement": "",
+            "formula": "(=)No.Vech Unload on same day/ Total veh recd on a day X 100",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "5%",
+            "target_pct": 97.0,
+            "category": "Number of Truck",
+            "category_color": "#f59e0b"
+        },
+        {
+            "id": 13,
+            "client": "Lifelong",
+            "wh_location": "New Delhi",
+            "person_responsible": "Kuleep",
+            "s_no": "1",
+            "sla": "INWARD  - Unloading PERFORMANCE %",
+            "kpi_parameter": "Timely Unloading of material at MEGA Warehouse as per define SLA. All the vehicle, which report by MEGA WH by 3PM to be unloaded by same day",
+            "measurement": "40",
+            "formula": "(=)No.Vech Unload on same day/ Total veh recd on a day X 100",
+            "type_of_sla": "P2",
+            "frequency": "Daily",
+            "weightage": "20",
+            "target_pct": 97.0,
+            "category": "Outbound - Dispatched",
+            "category_color": "#f59e0b"
+        }
+    ],
+    "entries": {
+        "2026-11": {
+            "1": {
+                "01": {
+                    "plan": "1",
+                    "actual": "2"
+                }
+            },
+            "2": {
+                "01": {
+                    "plan": "4",
+                    "actual": "3"
+                }
+            },
+            "Hindustan Zinc Limited || Udaipur": {
+                "12": {
+                    "01": {
+                        "plan": "4",
+                        "actual": "2"
+                    }
+                }
+            },
+            "Lifelong || New Delhi": {
+                "13": {
+                    "01": {
+                        "plan": "6",
+                        "actual": "5"
+                    }
+                }
+            }
+        },
+        "2026-10": {
+            "Hindustan Zinc Limited || Udaipur": {
+                "12": {
+                    "01": {
+                        "plan": "4",
+                        "actual": "3"
+                    },
+                    "02": {
+                        "plan": "5",
+                        "actual": "2"
+                    },
+                    "03": {
+                        "plan": "6",
+                        "actual": "6"
+                    }
+                }
+            },
+            "Panasonic Life Solutions India Private Limited || Faridabad": {
+                "1": {
+                    "01": {
+                        "plan": "4",
+                        "actual": "2"
+                    },
+                    "05": {
+                        "plan": "369",
+                        "actual": "192"
+                    }
+                },
+                "2": {
+                    "01": {
+                        "plan": "5",
+                        "actual": "3"
+                    },
+                    "05": {
+                        "plan": "300",
+                        "actual": "240"
+                    }
+                },
+                "3": {
+                    "01": {
+                        "plan": "6",
+                        "actual": "3"
+                    },
+                    "05": {
+                        "plan": "261.5",
+                        "actual": "275"
+                    }
+                },
+                "4": {
+                    "05": {
+                        "plan": "292.7",
+                        "actual": "194"
+                    }
+                },
+                "5": {
+                    "05": {
+                        "plan": "209",
+                        "actual": "350"
+                    }
+                },
+                "6": {
+                    "05": {
+                        "plan": "169",
+                        "actual": "375"
+                    }
+                }
+            }
+        }
+    },
+    "clients": [
+        "Panasonic Life Solutions India Private Limited",
+        "Hindustan Zinc Limited",
+        "Lifelong"
+    ],
+    "locations": [
+        "Faridabad",
+        "Udaipur",
+        "New Delhi"
+    ],
+    "persons": [
+        "Pradeep Sharma",
+        "Udai S",
+        "Kuleep"
+    ]
+}
